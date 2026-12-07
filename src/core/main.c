@@ -38,6 +38,7 @@ static bank_t bank;
 static bank_t initial;  /* state after loading, used by RESET */
 static bank_status_t last_status;
 static int waiting[MAX_CUSTOMERS][MAX_RESOURCES]; /* Request matrix (8.7.2) */
+static int initial_waiting[MAX_CUSTOMERS][MAX_RESOURCES]; /* saved by SAVE */
 
 static FILE *out;              /* command output: stdout or a buffer (-j) */
 static int json_mode;
@@ -525,10 +526,11 @@ static int run_command(char *line)
         cmd_safe();
     else if (strcasecmp(s, "RESET") == 0) {
         bank = initial;
-        memset(waiting, 0, sizeof(waiting));
+        memcpy(waiting, initial_waiting, sizeof(waiting));
         fprintf(out, "State reset to the initial values\n");
     } else if (strcasecmp(s, "SAVE") == 0) {
         initial = bank;
+        memcpy(initial_waiting, waiting, sizeof(waiting));
         fprintf(out, "Current state saved as the initial state for RESET\n");
     } else if (strcasecmp(s, "NEW") == 0)
         cmd_new(args);
