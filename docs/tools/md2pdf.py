@@ -7,6 +7,8 @@ tables, code blocks, block quotes, images, raw HTML lines) and printed with
 headless Chrome/Chromium. Only the Python standard library is used.
 
     python3 docs/tools/md2pdf.py docs/REPORT.md docs/V-1-13_BD1_Report.pdf
+
+An .html input (the poster) is printed as it is, with its own @page size.
 """
 
 import html
@@ -231,6 +233,10 @@ def main():
         sys.exit("usage: md2pdf.py input.md output.pdf")
     src = Path(sys.argv[1]).resolve()
     dst = Path(sys.argv[2]).resolve()
+    if src.suffix == ".html":
+        print_pdf(src.as_uri(), dst)
+        print(f"{src.name} -> {dst}")
+        return
     title = src.stem
     body = convert(src.read_text(encoding="utf-8"))
     page = (f'<!doctype html><html lang="mn"><head><meta charset="utf-8">'
@@ -242,13 +248,18 @@ def main():
         page_path.write_text(page, encoding="utf-8")
         if "--html" in os.environ.get("MD2PDF_FLAGS", ""):
             shutil.copy(page_path, dst.with_suffix(".html"))
+        print_pdf(page_path.as_uri(), dst)
+    print(f"{src.name} -> {dst}")
+
+
+def print_pdf(url, dst):
+    with tempfile.TemporaryDirectory() as tmp:
         cmd = [find_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
                f"--user-data-dir={tmp}/profile", "--no-pdf-header-footer",
                "--allow-file-access-from-files", f"--print-to-pdf={dst}",
-               page_path.as_uri()]
+               url]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL,
                        stderr=subprocess.DEVNULL)
-    print(f"{src.name} -> {dst}")
 
 
 if __name__ == "__main__":
