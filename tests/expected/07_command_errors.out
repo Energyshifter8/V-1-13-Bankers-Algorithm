@@ -37,7 +37,7 @@ Editing:
   NEW n m         empty state with n customers, m resources
   AVAIL r1 .. rm  set the available vector
   MAX c r1 .. rm  set the maximum demand of customer c
-  ALLOC c r1 ..rm set the allocation of customer c
+  ALLOC c r1 .. rm set the allocation of customer c
   SAVE            use the current state for RESET
   WAIT c r1 .. rm set what customer c is waiting for (Request)
   DETECT          run deadlock detection (Section 8.7.2)

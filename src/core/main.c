@@ -309,7 +309,7 @@ static void print_help(void)
            "  NEW n m         empty state with n customers, m resources\n"
            "  AVAIL r1 .. rm  set the available vector\n"
            "  MAX c r1 .. rm  set the maximum demand of customer c\n"
-           "  ALLOC c r1 ..rm set the allocation of customer c\n"
+           "  ALLOC c r1 .. rm set the allocation of customer c\n"
            "  SAVE            use the current state for RESET\n"
            "  WAIT c r1 .. rm set what customer c is waiting for (Request)\n"
            "  DETECT          run deadlock detection (Section 8.7.2)\n"
