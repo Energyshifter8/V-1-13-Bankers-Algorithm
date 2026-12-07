@@ -1,17 +1,19 @@
 <div class="cover">
 <div class="uni">ШИНЖЛЭХ УХААН, ТЕХНОЛОГИЙН ИХ СУРГУУЛЬ<br>МЭДЭЭЛЭЛ, ХОЛБООНЫ ТЕХНОЛОГИЙН СУРГУУЛЬ</div>
 <img class="logo" src="images/must_logo.png" alt="">
-<div class="title">Бие даалт 1. Гарын авлага</div>
+<div class="title">Бие даалт 2. Гарын авлага</div>
 <div class="course">F.CSM302 Үйлдлийн систем</div>
 <div class="term">2026-2027 оны хичээлийн жилийн намар</div>
-<div class="topic"><b>Сэдэв:</b> V-1-13 Banker's Algorithm (Deadlocks)</div>
-<div class="prepared">Бэлтгэсэн: /................................../ /B241910044/ Б.Тэмүүлэн</div>
-<div class="members">Багийн гишүүд:<br>/B241910014/ Б.Намуунаа<br>/B232270148/ А.Бат-Эрдэнэ<br>/B222270050/ Ё.Болормаа<br>/B242270026/ Н.Лууболд</div>
+<div class="topic"><b>Сэдэв:</b> V-1-13 Banker's Algorithm (Deadlocks) • Final</div>
+<div class="prepared">Бэлтгэсэн: /................................../ /B241910014/ Б.Намуунаа</div>
+<div class="members">Багийн гишүүд:<br>/B241910044/ Б.Тэмүүлэн<br>/B232270148/ А.Бат-Эрдэнэ<br>/B222270050/ Ё.Болормаа<br>/B242270026/ Н.Лууболд</div>
 <div class="checked">Шалгасан: /....................................../ Г. Ганбат /F.CS10/</div>
 <div class="city">Улаанбаатар хот<br>2026 он</div>
 </div>
 <div class="doc-title">V-1-13 Banker's Algorithm: Manual</div>
-<p class="meta"><b>Хувилбар:</b> v1.0 <b>UI дүрслэл:</b> Resource graph <b>GitHub:</b> https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm</p>
+<p class="meta"><b>Хувилбар:</b> v2.0 (БД2 final, tag <code>v2.0-final</code>) <b>UI дүрслэл:</b> Resource graph <b>GitHub:</b> https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm</p>
+
+> **v2.0-д шинээр:** UI-ийн Apply ба сценари ачаалалт atomic болсон (алдаа гарвал засвар бүхэлдээ буцна). `BEGIN`/`ROLLBACK` команд нэмэгдсэн. `SAVE`/`RESET` нь `WAIT`-ийн Request матрицыг хадгална. `make bench`, `make sanitize`, property тест нэмэгдсэн. Дэлгэрэнгүйг Final Report §4-өөс үзнэ үү.
 
 # 1. Хэрэглэгчийн заавар
 
@@ -35,7 +37,7 @@
 
 | Орчин | Төлөв |
 |---|---|
-| Linux (x86_64, gcc ≥ 9 эсвэл clang ≥ 10) | Туршсан (Arch Linux, gcc 16.2.1, clang) |
+| Linux (x86_64, gcc ≥ 9 эсвэл clang ≥ 10) | Туршсан (Arch Linux, gcc 16.2.1; Ubuntu 24.04, gcc 13.3.0, clang 18.1.3) |
 | macOS (Xcode Command Line Tools) | POSIX стандарт кодтой тул ажиллах ёстой (туршаагүй) |
 | Windows | **WSL** (Ubuntu) дотор ажиллуулна. MinGW/MSVC-д `open_memstream` байхгүй тул шууд дэмжихгүй |
 | Браузер | Chrome/Chromium, Firefox, Edge (ES module дэмждэг орчин үеийн браузер) |
@@ -84,19 +86,21 @@ make ui         # UI серверийг асаагаад браузер нээн
 | `AVAIL r1 .. rm` | Available векторыг өөрчилнө |
 | `MAX c r1 .. rm` | Харилцагч c-ийн Maximum-ийг өөрчилнө |
 | `ALLOC c r1 .. rm` | Харилцагч c-ийн Allocation-ийг өөрчилнө |
-| `SAVE` | Одоогийн төлөвийг RESET-ийн анхны төлөв болгоно |
+| `SAVE` | Одоогийн төлөвийг (`WAIT`-ийн Request матрицтай нь) RESET-ийн анхны төлөв болгоно |
+| `BEGIN` | Одоогийн төлөвийн checkpoint авна (v2.0) |
+| `ROLLBACK` | `BEGIN`-ээр авсан checkpoint руу буцна. Checkpoint нэг удаа хэрэглэгдэнэ (v2.0) |
 | `WAIT c r1 .. rm` | Харилцагч c-ийн хүлээж буй хүсэлтийг (Request матриц) тохируулна, `DETECT`-д хэрэглэнэ |
 | `DETECT` | Deadlock detection algorithm-ийг (§8.7.2) алхам бүрээр ажиллуулна |
 | `HELP`, `QUIT` | Тусламж, гарах |
 
 ### UI-ийн самбарууд
 
-![Зураг 1. UI-ийн ерөнхий харагдац (номын §8.6.3.3 жишээ)](images/ui_overview.png)
+![Зураг 1. UI-ийн ерөнхий харагдац (v2.0, T1 (1,0,2) зөвшөөрөгдсөний дараа)](images/bd2_overview.png)
 
 | Самбар | Үүрэг |
 |---|---|
 | **1. Сценари** | `examples/*.txt` дахь бэлэн сценари (номын жишээнүүд, өөрсдийн тест) ачаалах, `Reset`, `Restart` |
-| **2. Өгөгдөл** | n, m (`NEW`), Available, Max, Allocation-ийг засварлаж **Хадгалах (Apply)** дарна. Засварласан нүд шараар, буруу утга улаанаар тодорно |
+| **2. Өгөгдөл** | n, m (`NEW`), Available, Max, Allocation-ийг засварлаж **Хадгалах (Apply)** дарна. Засварласан нүд шараар, буруу утга улаанаар тодорно. C программ аль нэг засварыг татгалзвал засвар **бүхэлдээ буцна** (ROLLBACK), өгөгдөл өөрчлөгдөхгүй |
 | **3. Request / Release** | Thread сонгож вектор оруулаад `Request (RQ)` эсвэл `Release (RL)` дарна. Үр дүнг тайлбартай харуулна |
 | **4. Команд** | CLI-ийн аливаа командыг (`RQ 1 1 0 2`, `*`, `SAFE`, `HELP` ...) шууд бичиж илгээнэ. ↑/↓ товчоор өмнөх командыг дуудна. Бүх команд ба C-ийн хариу түүхэнд хадгалагдана |
 | **Resource graph** | Процесс–нөөцийн граф (доорх 1.6-г үзнэ үү) |
@@ -184,7 +188,8 @@ Available-ийг `10 6 7 8` болгоход (`examples/04_book_project_6B.txt`)
 | UI: "Сервертэй холбогдож чадсангүй" | `server.py` зогссон | `make ui`-ийг дахин ажиллуулна |
 | `error: bin/banker not found` | Build хийгээгүй | `make` |
 | `cannot listen on 127.0.0.1:8000` | Порт ашиглагдаж байна | `python3 src/ui/server.py --port 8080` |
-| UI: Apply дарахад "C программ засварыг хүлээж аваагүй: allocation ... would exceed its maximum" | Allocation > Max | Max-ийг нэмэх эсвэл Allocation-ийг багасгана. Өмнөх төлөв рүү **Reset**-ээр буцна |
+| UI: Apply дарахад "C программ засварыг хүлээж аваагүй. Засварыг бүхэлд нь буцаалаа (ROLLBACK)…: allocation ... would exceed its maximum" | Allocation > Max | Max-ийг нэмэх эсвэл Allocation-ийг багасгана. Өгөгдөл хуучнаараа үлдсэн тул шууд дахин засна |
+| `error: no checkpoint to roll back to (use BEGIN first)` | `BEGIN`-гүйгээр эсвэл хоёр дахь удаа `ROLLBACK` | Эхлээд `BEGIN` |
 
 ## 1.11 Жишээ 4. Deadlock detection (§8.7.2)
 
@@ -203,8 +208,11 @@ System is DEADLOCKED. Deadlocked threads: T1 T2 T3 T4
 ```
 
 `WAIT` нь thread одоо ямар нөөц хүлээж байгааг заана (Request матриц). Эзэмшиж буй
-нөөц нь `-a` файлын Allocation. Юу ч эзэмшээгүй thread deadlock-д орохгүй. `RESET`
-ба `NEW` Request матрицыг цэвэрлэнэ. Detection нь зөвхөн мэдээлнэ, сэргээхгүй.
+нөөц нь `-a` файлын Allocation. Юу ч эзэмшээгүй thread deadlock-д орохгүй. `NEW`
+Request матрицыг цэвэрлэнэ. `SAVE` нь түүнийг хадгалж, `RESET` сэргээнэ (v2.0). Detection нь
+зөвхөн мэдээлнэ, сэргээхгүй. UI-ийн **4. Команд** самбарт ижил командуудыг бичиж болно:
+
+![Зураг 3. UI-ийн командын консол дээрх DETECT (§8.7.2 жишээ, T2 нэмэлт C хүссэний дараа)](images/bd2_detect_console.png)
 
 # 2. Operational заавар
 
@@ -219,12 +227,12 @@ cd V-1-13-Bankers-Algorithm
 
 | Хэрэгсэл | Шаардлагатай | Туршсан хувилбар |
 |---|---|---|
-| OS | Linux, macOS эсвэл Windows WSL | Arch Linux, kernel 7.2.8, x86_64 |
-| C compiler | C11 + POSIX.1-2008 (`open_memstream`) | gcc 16.2.1, clang |
-| Make | GNU Make | 4.4.1 |
-| Python | ≥ 3.7, зөвхөн стандарт сан | 3.14.8 |
-| Браузер | ES module дэмждэг | Chromium 154 |
-| (Зөвхөн PDF үүсгэх) | Chrome/Chromium ≥ 131 | Chromium 154 |
+| OS | Linux, macOS эсвэл Windows WSL | Arch Linux (kernel 7.2.8); Ubuntu 24.04.5 (x86_64) |
+| C compiler | C11 + POSIX.1-2008 (`open_memstream`) | gcc 16.2.1, gcc 13.3.0, clang 18.1.3 |
+| Make | GNU Make | 4.4.1, 4.3 |
+| Python | ≥ 3.7, зөвхөн стандарт сан | 3.14.8, 3.13.18 |
+| Браузер | ES module дэмждэг | Chromium 154, Chrome 158 |
+| (Зөвхөн PDF үүсгэх) | Chrome/Chromium ≥ 131 | Chromium 154, Chrome 158 |
 
 ## 2.3 Dependency суулгах
 
@@ -248,9 +256,13 @@ xcode-select --install
 | Номын оролтоор | `./bin/banker -f tests/data/book_project_max.txt 10 5 7 8` |
 | Скриптээр ажиллуулах | `./bin/banker -f ... 3 3 2 < tests/cases/01_book_example.in` |
 | UI | `make ui` эсвэл `python3 src/ui/server.py [--port 8000] [--open]` |
-| Бүх тест | `make test` |
+| Бүх тест | `make test` (unit + property + CLI + server) |
+| Sanitizer-тэй тест | `make sanitize` (AddressSanitizer + UBSan) |
+| Өөр compiler | `make CC=clang test` |
+| Гүйцэтгэлийн хэмжилт | `make bench` |
+| Property тест өөр seed-ээр | `./bin/property_tests 42` |
 | Цэвэрлэх | `make clean` |
-| PDF баримт үүсгэх | `make docs` |
+| PDF баримт үүсгэх | `make docs` (Final Report, Manual, Poster) |
 
 ## 2.5 Үндсэн тестийн өгөгдөл
 
@@ -272,9 +284,13 @@ xcode-select --install
 | Буруу команд | `tests/cases/07_command_errors` | Дутуу/илүү утга, байхгүй харилцагч, сөрөг, Need-ээс их, Allocation-аас их release, тодорхойгүй команд, жижиг үсэг |
 | Засварлах команд | `tests/cases/08_edit_commands` | NEW, AVAIL, MAX, ALLOC, SAVE/RESET, хязгаар (n = 0, 33) |
 | Deadlock detection | `tests/cases/24_detect`, `25_detect_edge` | Номын §8.7.2 жишээ, буруу WAIT, хэтэрхий их хүсэлт, RESET |
+| Checkpoint (v2.0) | `tests/cases/26_checkpoint` | BEGIN/ROLLBACK, UI-ийн бүтэлгүй Apply-ийн дараа T0 сэргэх, ROLLBACK-гүй checkpoint |
+| SAVE/RESET + WAIT (v2.0) | `tests/cases/27_save_keeps_wait` | RESET-ийн дараа Request матриц сэргэж DETECT ижил хариу өгөх |
+| Unit (v2.0) | `tests/unit_tests.c` | 13 бүлэг: need, safety, request, release, §8.6.1, unsafe, trace, parse, файл, validate, detection (§8.7.2, захын тохиолдол) |
+| Property (v2.0) | `tests/property_tests.c` | 20 000 санамсаргүй төлөвт safety == brute force; 300×400 RQ/RL алхамд invariant |
 | JSON горим | `tests/cases/09, 23` | Мөр бүрт нэг JSON, unsafe үеийн trial төлөв |
 | Урт мөр | `tests/cases/22, 23` | 1022-оос урт мөр хоёр команд болж хуваагдахгүй |
-| Сервер | `tests/test_ui_server.py` | API, QUIT хориглох, мөр шилжүүлэх тэмдэгтээр команд нэмэх оролдлого, batch алдаан дээр зогсох, бүх сценари ачаалагдах |
+| Сервер | `tests/test_ui_server.py` | API, QUIT хориглох, мөр шилжүүлэх тэмдэгтээр команд нэмэх оролдлого, batch алдаан дээр зогсох, atomic batch-ийн ROLLBACK (v2.0), бүх сценари ачаалагдах |
 
 ## 2.7 Хүлээгдсэн үр дүн
 
@@ -285,14 +301,21 @@ xcode-select --install
 [PASS] need = max - allocation
 [PASS] safety: textbook 8.6.3.3
 ...
-62 checks, 0 failed
+[PASS] detection: edge cases
+75 checks, 0 failed
+./bin/property_tests
+property tests, seed 2026
+[PASS] safety == brute force on 20000 random states (13773 safe, 6227 unsafe)
+[PASS] invariants over 300 runs x 400 steps (48282 granted, 31832 denied, 39886 released)
+4573205 checks, 0 failed
 ./tests/run_cli_tests.sh
 [PASS] 01_book_example
 ...
-23 passed, 0 failed
+[PASS] 27_save_keeps_wait
+27 passed, 0 failed
 python3 -m unittest -v tests/test_ui_server.py
 ...
-Ran 8 tests in 0.1s
+Ran 10 tests in 0.2s
 OK
 ```
 
@@ -308,6 +331,11 @@ CLI тест бүрийн хүлээгдсэн гаралт `tests/expected/<н�
 | §8.6.1, `RQ 2 1` | DENIED — unsafe |
 | Номын project оролт `10 5 7 8` | UNSAFE (T4 дуусч чадахгүй), бүх RQ татгалзана |
 | Мөн оролт `10 6 7 8`, `RQ 0 3 1 2 1` | GRANTED |
+| §8.7.2 detection, дараа нь `WAIT 2 0 0 1` | `No deadlock` → `DEADLOCKED: T1 T2 T3 T4` |
+| UI Apply: T0 Max 1 1 1, Allocation 2 2 2 | error + ROLLBACK, T0 = Max (7,5,3), Allocation (0,1,0), Total (10,5,7) |
+
+`make bench` (Ubuntu 24.04, gcc 13.3, `-O2`): n = 32, m = 16 үед safety algorithm хамгийн
+муу тохиолдолд ≈1.8 µs.
 
 ## 2.8 Known issues
 
@@ -319,6 +347,8 @@ CLI тест бүрийн хүлээгдсэн гаралт `tests/expected/<н�
 - Safety algorithm thread-уудыг индексийн дарааллаар шалгадаг тул олон боломжит safe sequence-ээс
   нэгийг нь харуулна. Жишээ нь номд `<T1, T3, T4, T2, T0>` гэж өгсөн бол программ
   `<T1, T3, T4, T0, T2>` гэж олно. Хоёулаа зөв.
-- UI-ийн Apply нь засваруудыг дараалан илгээдэг. Дунд нь C алдаа илрүүлбэл түүнээс өмнөх
-  засвар хэрэгжсэн хэвээр үлдэнэ (SAVE хийгдэхгүй). **Reset** дарж өмнөх төлөв рүү буцна.
+- (v2.0-д засагдсан) Өмнө нь UI-ийн Apply дунд нь C алдаа илрүүлбэл өмнөх засвар хэрэгжсэн
+  хэвээр үлддэг байсан. Одоо засвар бүхэлдээ буцна (atomic batch, `BEGIN`/`ROLLBACK`).
+- `BEGIN` нь нэг л checkpoint хадгална (давхар transaction байхгүй).
+- Deadlock detection-ий үр дүн зөвхөн консолд текстээр харагдана, граф дээр дүрслэгдэхгүй.
 - Командын мөрийн урт 1022 тэмдэгт, n ≤ 32, m ≤ 16, утга ≤ 1 000 000.
