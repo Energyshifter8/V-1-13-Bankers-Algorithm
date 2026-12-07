@@ -112,7 +112,13 @@ static void test_safety_vs_brute_force(int states)
     int safe_count = 0, before = failures;
     for (int t = 0; t < states; t++) {
         bank_t b;
-        random_state(&b, rnd(1, 7), rnd(1, 4), rnd(1, 9));
+        /* separate statements: the evaluation order of function arguments
+         * is unspecified, so rnd() calls inside one call would give
+         * different states with different compilers */
+        int n = rnd(1, 7);
+        int m = rnd(1, 4);
+        int maxv = rnd(1, 9);
+        random_state(&b, n, m, maxv);
         int seq[MAX_CUSTOMERS], len;
         int got = bank_is_safe(&b, seq, &len, NULL, NULL);
         int work[MAX_RESOURCES];
@@ -147,7 +153,8 @@ static void test_invariants(int runs, int steps)
     for (int r = 0; r < runs; r++) {
         bank_t b;
         /* start from a safe state: Allocation = 0 and Available >= Max */
-        int n = rnd(1, 10), m = rnd(1, 5);
+        int n = rnd(1, 10);
+        int m = rnd(1, 5);
         bank_init(&b, n, m);
         for (int i = 0; i < n; i++)
             for (int j = 0; j < m; j++)
