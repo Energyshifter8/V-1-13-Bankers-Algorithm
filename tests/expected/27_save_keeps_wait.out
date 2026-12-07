@@ -1,0 +1,43 @@
+warning: the initial state is UNSAFE; every request will be denied (type SAFE for details)
+banker> # BD2: SAVE stores the Request matrix (WAIT) too, so RESET restores it.
+banker> # Before BD2 RESET cleared it and DETECT changed its answer.
+banker> WAIT 1 2 0 2
+Request[T1] = (2, 0, 2)
+banker> WAIT 2 0 0 1
+Request[T2] = (0, 0, 1)
+banker> WAIT 3 1 0 0
+Request[T3] = (1, 0, 0)
+banker> WAIT 4 0 0 2
+Request[T4] = (0, 0, 2)
+banker> SAVE
+Current state saved as the initial state for RESET
+banker> DETECT
+Deadlock detection: Work = Available = (0, 0, 0)
+  T0   Request (0, 0, 0) <= Work (0, 0, 0) ? yes -> Work = (0, 1, 0), Finish[0] = true
+  T1   Request (2, 0, 2) <= Work (0, 1, 0) ? no
+  T2   Request (0, 0, 1) <= Work (0, 1, 0) ? no
+  T3   Request (1, 0, 0) <= Work (0, 1, 0) ? no
+  T4   Request (0, 0, 2) <= Work (0, 1, 0) ? no
+  T1   Request (2, 0, 2) <= Work (0, 1, 0) ? no
+  T2   Request (0, 0, 1) <= Work (0, 1, 0) ? no
+  T3   Request (1, 0, 0) <= Work (0, 1, 0) ? no
+  T4   Request (0, 0, 2) <= Work (0, 1, 0) ? no
+System is DEADLOCKED. Deadlocked threads: T1 T2 T3 T4
+banker> # change a request, then RESET: the saved requests must come back
+banker> WAIT 2 0 0 0
+Request[T2] = (0, 0, 0)
+banker> RESET
+State reset to the initial values
+banker> DETECT
+Deadlock detection: Work = Available = (0, 0, 0)
+  T0   Request (0, 0, 0) <= Work (0, 0, 0) ? yes -> Work = (0, 1, 0), Finish[0] = true
+  T1   Request (2, 0, 2) <= Work (0, 1, 0) ? no
+  T2   Request (0, 0, 1) <= Work (0, 1, 0) ? no
+  T3   Request (1, 0, 0) <= Work (0, 1, 0) ? no
+  T4   Request (0, 0, 2) <= Work (0, 1, 0) ? no
+  T1   Request (2, 0, 2) <= Work (0, 1, 0) ? no
+  T2   Request (0, 0, 1) <= Work (0, 1, 0) ? no
+  T3   Request (1, 0, 0) <= Work (0, 1, 0) ? no
+  T4   Request (0, 0, 2) <= Work (0, 1, 0) ? no
+System is DEADLOCKED. Deadlocked threads: T1 T2 T3 T4
+exit status: 0

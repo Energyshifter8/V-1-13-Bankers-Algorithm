@@ -1,0 +1,12 @@
+# BD2: SAVE stores the Request matrix (WAIT) too, so RESET restores it.
+# Before BD2 RESET cleared it and DETECT changed its answer.
+WAIT 1 2 0 2
+WAIT 2 0 0 1
+WAIT 3 1 0 0
+WAIT 4 0 0 2
+SAVE
+DETECT
+# change a request, then RESET: the saved requests must come back
+WAIT 2 0 0 0
+RESET
+DETECT
