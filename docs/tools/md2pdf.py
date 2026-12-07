@@ -9,6 +9,11 @@ headless Chrome/Chromium. Only the Python standard library is used.
     python3 docs/tools/md2pdf.py docs/REPORT.md docs/V-1-13_BD1_Report.pdf
 
 An .html input (the poster) is printed as it is, with its own @page size.
+
+A line "[[TOC]]" is replaced by a table of contents of the # and ## headings.
+Every entry is a link to its heading. The page numbers are found with a
+first print and pypdf (optional: without pypdf the entries have no page
+numbers but still work as links). Chrome also adds PDF bookmarks.
 """
 
 import html
@@ -57,6 +62,15 @@ img { max-width: 100%; }
 .cover .members { margin-top: 6mm; }
 .cover .checked { margin-top: 6mm; }
 .cover .city { margin-top: auto; }
+.toc { break-after: page; font-size: 10.5pt; }
+.toc .toc-title { font-size: 17pt; font-weight: 700; padding-bottom: 5pt; border-bottom: 1px solid #333;
+                  margin: 0 0 12pt; }
+.toc a { display: flex; align-items: baseline; color: #111; text-decoration: none; padding: 1.6pt 0; }
+.toc a.l1 { font-weight: 700; margin-top: 5pt; }
+.toc a.l2 { padding-left: 16pt; }
+.toc .t { flex: none; max-width: 85%; }
+.toc .dots { flex: 1; border-bottom: 1px dotted #888; margin: 0 4pt; transform: translateY(-3pt); }
+.toc .pg { flex: none; min-width: 14pt; text-align: right; }
 .doc-title { font-size: 17pt; font-weight: 700; padding-bottom: 5pt; border-bottom: 1px solid #333; margin: 0 0 12pt; }
 .meta { font-size: 10pt; }
 """
@@ -99,9 +113,34 @@ def split_row(line):
     return cells
 
 
-def convert(md):
+TOC_MARK = "[[TOC]]"
+
+
+def strip_tags(text):
+    return html.unescape(re.sub(r"<[^>]+>", "", text))
+
+
+def toc_html(headings, pages=None):
+    """headings: [(level, id, inline html)]; pages: {id: page number}"""
+    items = []
+    for level, hid, text in headings:
+        if level > 2:
+            continue
+        pg = (pages or {}).get(hid, "")
+        items.append(f'<a class="l{level}" href="#{hid}"><span class="t">'
+                     f'{html.escape(strip_tags(text))}</span><span class="dots"></span>'
+                     f'<span class="pg">{pg}</span></a>')
+    return ('<div class="toc"><div class="toc-title">Агуулга</div>'
+            + "\n".join(items) + "</div>")
+
+
+def convert(md, headings=None):
+    """Markdown -> HTML. Headings are given ids s-1, s-2, ... and appended to
+    headings (if a list is given). A [[TOC]] line becomes the marker
+    <!--TOC-->, filled in later by toc_html()."""
     lines = md.splitlines()
     out = []
+    count = 0
     i = 0
     para = []
     first_h1 = True
@@ -138,6 +177,12 @@ def convert(md):
             i += 1
             continue
 
+        if stripped == TOC_MARK:
+            flush()
+            out.append("<!--TOC-->")
+            i += 1
+            continue
+
         m = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if m:
             flush()
@@ -146,7 +191,12 @@ def convert(md):
             if level == 1 and first_h1:
                 cls = ' class="first"'
                 first_h1 = False
-            out.append(f"<h{level}{cls}>{inline(m.group(2))}</h{level}>")
+            count += 1
+            hid = f"s-{count}"
+            text = inline(m.group(2))
+            if headings is not None:
+                headings.append((level, hid, text))
+            out.append(f'<h{level} id="{hid}"{cls}>{text}</h{level}>')
             i += 1
             continue
 
@@ -240,24 +290,52 @@ def main():
         print(f"{src.name} -> {dst}")
         return
     title = src.stem
-    body = convert(src.read_text(encoding="utf-8"))
-    page = (f'<!doctype html><html lang="mn"><head><meta charset="utf-8">'
-            f'<base href="{src.parent.as_uri()}/"><title>{title}</title>'
-            f"<style>{CSS}</style></head><body>{body}</body></html>")
+    headings = []
+    body = convert(src.read_text(encoding="utf-8"), headings)
+    has_toc = "<!--TOC-->" in body
+
+    def render(pages):
+        filled = body.replace("<!--TOC-->", toc_html(headings, pages)) \
+            if has_toc else body
+        return (f'<!doctype html><html lang="mn"><head><meta charset="utf-8">'
+                f'<base href="{src.parent.as_uri()}/"><title>{title}</title>'
+                f"<style>{CSS}</style></head><body>{filled}</body></html>")
 
     with tempfile.TemporaryDirectory() as tmp:
         page_path = Path(tmp) / "page.html"
-        page_path.write_text(page, encoding="utf-8")
+        pages = None
+        if has_toc:
+            # first print with "00" as every page number, then read where
+            # each heading landed (named destinations of the TOC links)
+            page_path.write_text(render({h[1]: "00" for h in headings}),
+                                 encoding="utf-8")
+            print_pdf(page_path.as_uri(), dst)
+            pages = heading_pages(dst)
+        page_path.write_text(render(pages), encoding="utf-8")
         if "--html" in os.environ.get("MD2PDF_FLAGS", ""):
             shutil.copy(page_path, dst.with_suffix(".html"))
         print_pdf(page_path.as_uri(), dst)
     print(f"{src.name} -> {dst}")
 
 
+def heading_pages(pdf):
+    """{heading id: page number (1 = cover)}, or None without pypdf."""
+    try:
+        import pypdf
+    except ImportError:
+        print("note: pypdf not installed, table of contents without page "
+              "numbers (pip install pypdf)", file=sys.stderr)
+        return None
+    reader = pypdf.PdfReader(str(pdf))
+    return {name.lstrip("/"): reader.get_destination_page_number(dest) + 1
+            for name, dest in reader.named_destinations.items()}
+
+
 def print_pdf(url, dst):
     with tempfile.TemporaryDirectory() as tmp:
         cmd = [find_chrome(), "--headless=new", "--disable-gpu", "--no-sandbox",
                f"--user-data-dir={tmp}/profile", "--no-pdf-header-footer",
+               "--generate-pdf-document-outline",
                "--allow-file-access-from-files", f"--print-to-pdf={dst}",
                url]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL,
