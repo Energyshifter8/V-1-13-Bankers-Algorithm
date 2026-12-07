@@ -10,6 +10,9 @@
 <div class="checked">Шалгасан: /....................................../ Г. Ганбат /F.CS10/</div>
 <div class="city">Улаанбаатар хот<br>2026 он</div>
 </div>
+
+[[TOC]]
+
 <div class="doc-title">V-1-13 Banker's Algorithm: Manual</div>
 <p class="meta"><b>Хувилбар:</b> v2.0 (БД2 final, tag <code>v2.0-final</code>) <b>UI дүрслэл:</b> Resource graph <b>GitHub:</b> https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm</p>
 
