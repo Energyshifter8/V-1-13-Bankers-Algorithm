@@ -71,20 +71,43 @@ class Banker:
             raise RuntimeError("banker process stopped: " + err.strip())
         return json.loads(line)
 
-    def send(self, command):
+    def send(self, command, locked=False):
         command = command.replace("\r", " ").replace("\n", " ").strip()
         if len(command) > MAX_COMMAND_LENGTH:
             raise ValueError("command is too long")
         if command.split(" ", 1)[0].upper() in ("QUIT", "EXIT"):
             raise ValueError("QUIT is not available in the UI, "
                              "use Restart instead")
+        if locked:  # caller (batch) already holds self.lock
+            return self._send(command)
         with self.lock:
-            if self.proc.poll() is not None:
-                self.start()
-            self.proc.stdin.write(command + "\n")
-            self.proc.stdin.flush()
-            self.last = self._read()
-            return self.last
+            return self._send(command)
+
+    def _send(self, command):
+        if self.proc.poll() is not None:
+            self.start()
+        self.proc.stdin.write(command + "\n")
+        self.proc.stdin.flush()
+        self.last = self._read()
+        return self.last
+
+    def batch(self, commands, stop_on_error=False, atomic=False):
+        """Run several commands. With atomic=True the batch is all or
+        nothing: a BEGIN snapshot is taken first and, if a command fails,
+        ROLLBACK restores it (its answer is the last item of the result).
+        atomic implies stop_on_error."""
+        results = []
+        with self.lock:
+            if atomic:
+                self.send("BEGIN", locked=True)
+            for command in commands:
+                results.append(self.send(command, locked=True))
+                if results[-1]["outcome"] == "error" and (stop_on_error
+                                                          or atomic):
+                    if atomic:
+                        results.append(self.send("ROLLBACK", locked=True))
+                    break
+        return results
 
     def restart(self):
         with self.lock:
@@ -156,13 +179,10 @@ class Handler(SimpleHTTPRequestHandler):
                 commands = body.get("commands", [])
                 if not isinstance(commands, list) or len(commands) > 2000:
                     raise ValueError("commands must be a list")
-                results = []
-                for command in commands:
-                    results.append(self.banker.send(str(command)))
-                    if (body.get("stop_on_error")
-                            and results[-1]["outcome"] == "error"):
-                        break
-                self.send_json(results)
+                self.send_json(self.banker.batch(
+                    [str(c) for c in commands],
+                    stop_on_error=bool(body.get("stop_on_error")),
+                    atomic=bool(body.get("atomic"))))
             elif self.path == "/api/restart":
                 self.send_json(self.banker.restart())
             else:
