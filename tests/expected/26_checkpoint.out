@@ -1,0 +1,60 @@
+banker> # BD2: BEGIN / ROLLBACK make a batch of edits all or nothing.
+banker> # ROLLBACK without a checkpoint is an error
+banker> ROLLBACK
+error: no checkpoint to roll back to (use BEGIN first)
+banker> # The UI's Apply for "T0: Max 1 1 1, Allocation 2 2 2" (invalid): the third
+banker> # command fails. Before BD2 T0's allocation (0,1,0) was lost at this point.
+banker> BEGIN
+Checkpoint taken (ROLLBACK restores it)
+banker> ALLOC 0 0 0 0
+Allocation[T0] = (0, 0, 0)
+banker> MAX 0 1 1 1
+Maximum[T0] = (1, 1, 1)
+banker> ALLOC 0 2 2 2
+error: T0 allocation of A (2) would exceed its maximum (1)
+banker> ROLLBACK
+State rolled back to the checkpoint
+banker> # T0 must be back to Max (7,5,3), Allocation (0,1,0); still SAFE
+banker> *
+Available
+      A  B  C
+      3  3  2
+
+      Maximum      Allocation   Need
+      A  B  C      A  B  C      A  B  C
+T0    7  5  3      0  1  0      7  4  3
+T1    3  2  2      2  0  0      1  2  2
+T2    9  0  2      3  0  2      6  0  0
+T3    2  2  2      2  1  1      0  1  1
+T4    4  3  3      0  0  2      4  3  1
+banker> SAFE
+Safety algorithm: Work = Available = (3, 3, 2)
+  T0   Need (7, 4, 3) <= Work (3, 3, 2) ? no
+  T1   Need (1, 2, 2) <= Work (3, 3, 2) ? yes -> Work = (5, 3, 2), Finish[1] = true
+  T2   Need (6, 0, 0) <= Work (5, 3, 2) ? no
+  T3   Need (0, 1, 1) <= Work (5, 3, 2) ? yes -> Work = (7, 4, 3), Finish[3] = true
+  T4   Need (4, 3, 1) <= Work (7, 4, 3) ? yes -> Work = (7, 4, 5), Finish[4] = true
+  T0   Need (7, 4, 3) <= Work (7, 4, 5) ? yes -> Work = (7, 5, 5), Finish[0] = true
+  T2   Need (6, 0, 0) <= Work (7, 5, 5) ? yes -> Work = (10, 5, 7), Finish[2] = true
+System is in a SAFE state. Safe sequence: <T1, T3, T4, T0, T2>
+banker> # A checkpoint is used once
+banker> ROLLBACK
+error: no checkpoint to roll back to (use BEGIN first)
+banker> # A valid batch is kept
+banker> BEGIN
+Checkpoint taken (ROLLBACK restores it)
+banker> MAX 0 7 5 4
+Maximum[T0] = (7, 5, 4)
+banker> *
+Available
+      A  B  C
+      3  3  2
+
+      Maximum      Allocation   Need
+      A  B  C      A  B  C      A  B  C
+T0    7  5  4      0  1  0      7  4  4
+T1    3  2  2      2  0  0      1  2  2
+T2    9  0  2      3  0  2      6  0  0
+T3    2  2  2      2  1  1      0  1  1
+T4    4  3  3      0  0  2      4  3  1
+exit status: 0

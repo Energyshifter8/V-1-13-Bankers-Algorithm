@@ -1,0 +1,19 @@
+# BD2: BEGIN / ROLLBACK make a batch of edits all or nothing.
+# ROLLBACK without a checkpoint is an error
+ROLLBACK
+# The UI's Apply for "T0: Max 1 1 1, Allocation 2 2 2" (invalid): the third
+# command fails. Before BD2 T0's allocation (0,1,0) was lost at this point.
+BEGIN
+ALLOC 0 0 0 0
+MAX 0 1 1 1
+ALLOC 0 2 2 2
+ROLLBACK
+# T0 must be back to Max (7,5,3), Allocation (0,1,0); still SAFE
+*
+SAFE
+# A checkpoint is used once
+ROLLBACK
+# A valid batch is kept
+BEGIN
+MAX 0 7 5 4
+*
