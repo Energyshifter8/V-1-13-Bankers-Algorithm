@@ -10,6 +10,9 @@
 <div class="checked">Шалгасан: /....................................../ Г. Ганбат /F.CS10/</div>
 <div class="city">Улаанбаатар хот<br>2026 он</div>
 </div>
+
+[[TOC]]
+
 <div class="doc-title">F.CSM302 Үйлдлийн систем: Бие даалт 2. Эцсийн тайлан</div>
 <p class="meta"><b>Хуваарилалтын код:</b> V-1-13 <b>Төсөл:</b> Banker's Algorithm (Operating System Concepts 2018, Бүлэг 8, Deadlocks) <b>UI дүрслэл:</b> Resource graph <b>Гишүүд:</b> B241910014 Б.Намуунаа; B241910044 Б.Тэмүүлэн; B232270148 А.Бат-Эрдэнэ; B222270050 Ё.Болормаа; B242270026 Н.Лууболд<br><b>GitHub final release:</b> https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm/releases/tag/v2.0-final</p>
 
@@ -312,7 +315,7 @@ C программын гаргасан шийдвэрийг Resource graph бо
 | Release-ийн хавсралт | `V-1-13_Poster.pdf`, `V-1-13_Final_Report.pdf`, `V-1-13_Manual.pdf` |
 | Нөхөн ажиллуулах | `git clone … && cd V-1-13-Bankers-Algorithm && git checkout v2.0-final && make && make test && make ui` |
 
-БД2-ын 24 commit (`git log --oneline 0a9ad37..v2.0-final`). Засвар бүрийг жижиг, тус
+БД2-ын 28 commit (`git log --oneline 0a9ad37..v2.0-final`). Засвар бүрийг жижиг, тус
 бүрдээ build болон тест амжилттай давдаг commit болгон хуваасан:
 
 | № | Commit | Шүүмж |
@@ -341,6 +344,10 @@ C программын гаргасан шийдвэрийг Resource graph бо
 | 22 | `docs: manual v2.0` | №7 |
 | 23 | `docs: one-page poster with QR code to the v2.0-final release` | Постер |
 | 24 | `docs: README for v2.0-final` | №7 |
+| 25 | `docs: md2pdf prints page numbers in the footer (not on the cover)` | №7 |
+| 26 | `docs: md2pdf clickable table of contents with page numbers and PDF bookmarks` | №7 |
+| 27 | `docs: table of contents in the final report` | №7 |
+| 28 | `docs: table of contents in the manual` | №7 |
 
 # Ашигласан материал
 
