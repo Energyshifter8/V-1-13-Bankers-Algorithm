@@ -6,7 +6,7 @@ CFLAGS  ?= -std=c11 -Wall -Wextra -pedantic -O2
 BIN     := bin
 CORE    := src/core
 
-.PHONY: all clean test ui docs bench
+.PHONY: all clean test ui docs bench sanitize
 
 all: $(BIN)/banker
 
@@ -31,6 +31,13 @@ test: $(BIN)/banker $(BIN)/unit_tests $(BIN)/property_tests
 
 bench: $(BIN)/bench
 	./$(BIN)/bench
+
+# every test again with AddressSanitizer + UndefinedBehaviorSanitizer
+sanitize:
+	$(MAKE) clean
+	$(MAKE) test CFLAGS="-std=c11 -Wall -Wextra -pedantic -O1 -g \
+		-fsanitize=address,undefined -fno-omit-frame-pointer"
+	$(MAKE) clean
 
 ui: $(BIN)/banker
 	python3 src/ui/server.py --open
