@@ -21,7 +21,9 @@ import tempfile
 from pathlib import Path
 
 CSS = """
-@page { size: A4; margin: 18mm 20mm 18mm 20mm; }
+@page { size: A4; margin: 18mm 20mm 18mm 20mm;
+        @bottom-center { content: counter(page); font: 9pt "Liberation Sans", Arial, sans-serif; color: #555; } }
+@page :first { @bottom-center { content: none; } }
 body { font: 10.5pt/1.6 "Liberation Sans", Helvetica, Arial, sans-serif; color: #111; }
 h1 { font-size: 14pt; margin: 16pt 0 8pt; break-after: avoid; }
 h2 { font-size: 12pt; margin: 14pt 0 6pt; break-after: avoid; }
