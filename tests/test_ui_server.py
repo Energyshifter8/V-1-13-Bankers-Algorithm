@@ -114,13 +114,42 @@ class ServerTest(unittest.TestCase):
             "stop_on_error": True})
         self.assertEqual([r["outcome"] for r in results], ["ok", "error"])
 
+    def test_atomic_batch_rolls_back_on_error(self):
+        # What the UI's Apply sends for "T0: Max 1 1 1, Allocation 2 2 2".
+        # Before BD2 the first two commands stayed applied and T0's
+        # allocation (0,1,0) was lost.
+        before = self.get("/api/state")["state"]
+        results = self.post("/api/batch", {
+            "commands": ["ALLOC 0 0 0 0", "MAX 0 1 1 1", "ALLOC 0 2 2 2",
+                         "SAVE"],
+            "stop_on_error": True, "atomic": True})
+        self.assertEqual([r["outcome"] for r in results],
+                         ["ok", "ok", "error", "ok"])
+        self.assertEqual(results[-1]["command"], "ROLLBACK")
+        after = results[-1]["state"]
+        self.assertEqual(after, before)
+        self.assertEqual(after["allocation"][0], [0, 1, 0])
+        self.assertEqual(after["total"], [10, 5, 7])
+        self.assertTrue(results[-1]["safety"]["safe"])
+
+    def test_atomic_batch_keeps_valid_edits(self):
+        results = self.post("/api/batch", {
+            "commands": ["MAX 0 7 5 4", "SAVE"],
+            "stop_on_error": True, "atomic": True})
+        self.assertEqual([r["outcome"] for r in results], ["ok", "ok"])
+        self.assertEqual(results[-1]["state"]["maximum"][0], [7, 5, 4])
+        # RESET now returns to the saved state, not the textbook one
+        r = self.cmd("RESET")
+        self.assertEqual(r["state"]["maximum"][0], [7, 5, 4])
+
     def test_every_example_loads_without_error(self):
         examples = self.get("/api/examples")
         self.assertGreaterEqual(len(examples), 6)
         for ex in examples:
             with self.subTest(example=ex["id"]):
                 results = self.post("/api/batch", {
-                    "commands": ex["commands"], "stop_on_error": True})
+                    "commands": ex["commands"], "stop_on_error": True,
+                    "atomic": True})
                 self.assertEqual(len(results), len(ex["commands"]))
                 self.assertNotIn("error", [r["outcome"] for r in results])
 
