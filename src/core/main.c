@@ -14,6 +14,7 @@
  *   RQ c r1 .. rm   customer c requests resources
  *   RL c r1 .. rm   customer c releases resources
  *   *               print available, maximum, allocation and need
+ *   BEGIN/ROLLBACK  snapshot the state / restore the snapshot
  *
  * With -j every command is answered by exactly one JSON line holding the
  * outcome, the message and the full state (used by the interactive UI).
@@ -39,6 +40,12 @@ static bank_t initial;  /* state after loading, used by RESET */
 static bank_status_t last_status;
 static int waiting[MAX_CUSTOMERS][MAX_RESOURCES]; /* Request matrix (8.7.2) */
 static int initial_waiting[MAX_CUSTOMERS][MAX_RESOURCES]; /* saved by SAVE */
+
+/* BEGIN / ROLLBACK: snapshot used by the UI so that a batch of edits is
+ * applied completely or not at all. */
+static int have_checkpoint;
+static bank_t checkpoint;
+static int checkpoint_waiting[MAX_CUSTOMERS][MAX_RESOURCES];
 
 static FILE *out;              /* command output: stdout or a buffer (-j) */
 static int json_mode;
@@ -312,6 +319,8 @@ static void print_help(void)
            "  MAX c r1 .. rm  set the maximum demand of customer c\n"
            "  ALLOC c r1 .. rm set the allocation of customer c\n"
            "  SAVE            use the current state for RESET\n"
+           "  BEGIN           take a snapshot of the current state\n"
+           "  ROLLBACK        restore the snapshot taken by BEGIN\n"
            "  WAIT c r1 .. rm set what customer c is waiting for (Request)\n"
            "  DETECT          run deadlock detection (Section 8.7.2)\n"
            "  HELP            show this help\n"
@@ -532,6 +541,20 @@ static int run_command(char *line)
         initial = bank;
         memcpy(initial_waiting, waiting, sizeof(waiting));
         fprintf(out, "Current state saved as the initial state for RESET\n");
+    } else if (strcasecmp(s, "BEGIN") == 0) {
+        checkpoint = bank;
+        memcpy(checkpoint_waiting, waiting, sizeof(waiting));
+        have_checkpoint = 1;
+        fprintf(out, "Checkpoint taken (ROLLBACK restores it)\n");
+    } else if (strcasecmp(s, "ROLLBACK") == 0) {
+        if (!have_checkpoint) {
+            cmd_error("no checkpoint to roll back to (use BEGIN first)\n");
+        } else {
+            bank = checkpoint;
+            memcpy(waiting, checkpoint_waiting, sizeof(waiting));
+            have_checkpoint = 0;
+            fprintf(out, "State rolled back to the checkpoint\n");
+        }
     } else if (strcasecmp(s, "NEW") == 0)
         cmd_new(args);
     else if (strcasecmp(s, "AVAIL") == 0)
