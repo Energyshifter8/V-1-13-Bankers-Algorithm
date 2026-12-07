@@ -42,7 +42,8 @@ sanitize:
 ui: $(BIN)/banker
 	python3 src/ui/server.py --open
 
-DOCS := docs/V-1-13_Manual.pdf docs/V-1-13_BD1_Report.pdf
+DOCS := docs/V-1-13_Manual.pdf docs/V-1-13_BD1_Report.pdf \
+        docs/V-1-13_Final_Report.pdf docs/V-1-13_Poster.pdf
 
 docs: $(DOCS)
 
@@ -50,6 +51,12 @@ docs/V-1-13_Manual.pdf: docs/MANUAL.md docs/tools/md2pdf.py
 	python3 docs/tools/md2pdf.py $< $@
 
 docs/V-1-13_BD1_Report.pdf: docs/REPORT.md docs/tools/md2pdf.py
+	python3 docs/tools/md2pdf.py $< $@
+
+docs/V-1-13_Final_Report.pdf: docs/FINAL_REPORT.md docs/tools/md2pdf.py
+	python3 docs/tools/md2pdf.py $< $@
+
+docs/V-1-13_Poster.pdf: docs/poster/poster.html docs/poster/qr_release.svg docs/tools/md2pdf.py
 	python3 docs/tools/md2pdf.py $< $@
 
 $(BIN):

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>V-1-13 Banker's Algorithm • Final – Poster</title>
+<!-- One page, A3 portrait. Build: make docs  (docs/tools/md2pdf.py prints it with Chrome).
+     Every screenshot is taken from the running program (docs/images). -->
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+* { box-sizing: border-box; }
+:root { --navy: #14213d; --blue: #2563eb; --green: #15803d; --ink: #1f2937; --muted: #5b6475; --line: #dbe2ee; --soft: #f3f6fb; }
+html, body { margin: 0; }
+body { width: 297mm; height: 420mm; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink);
+       background: #fff; font-size: 10.3pt; line-height: 1.38; }
+.page { display: flex; flex-direction: column; height: 100%; }
+
+header { background: var(--navy); color: #fff; padding: 11mm 14mm 9mm; }
+.kicker { font-size: 10.5pt; letter-spacing: .08em; text-transform: uppercase; color: #a9bbdc; font-weight: 600; }
+h1 { font-size: 40pt; line-height: 1.05; margin: 2.5mm 0 2mm; font-weight: 800; letter-spacing: -.01em; }
+h1 .code { color: #8fb3ff; }
+h1 .final { font-weight: 500; color: #a9bbdc; }
+.sub { font-size: 12pt; color: #dbe5f7; }
+.members { margin-top: 4mm; display: flex; flex-wrap: wrap; gap: 2mm 6mm; font-size: 10.5pt; color: #fff; }
+.members span b { font-weight: 700; }
+.members .code { color: #a9bbdc; font-weight: 400; }
+
+main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 6mm 14mm 0; }
+.col { display: flex; flex-direction: column; gap: 4.5mm; min-width: 0; }
+section { border: 1px solid var(--line); border-radius: 3mm; padding: 4mm 5mm; background: #fff; }
+h2 { font-size: 14pt; margin: 0 0 2.2mm; color: var(--navy); display: flex; align-items: center; gap: 2.5mm; }
+h2 .n { display: inline-grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%;
+        background: var(--navy); color: #fff; font-size: 10.5pt; }
+p { margin: 0 0 2mm; }
+p:last-child { margin-bottom: 0; }
+b.blue { color: var(--blue); } b.green { color: var(--green); }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 2mm; margin: 2.5mm 0 2mm; }
+.box { border: 1.5px solid var(--navy); border-radius: 2mm; padding: 2mm 2.5mm; text-align: center; font-size: 9.4pt; line-height: 1.3; }
+.box b { display: block; font-size: 10.5pt; color: var(--navy); }
+.box.c { background: var(--navy); color: #dbe5f7; }
+.box.c b { color: #fff; }
+.arrow { color: var(--blue); font-weight: 700; font-size: 9pt; text-align: center; line-height: 1.1; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+ul { margin: 0; padding-left: 4.5mm; }
+li { margin: .6mm 0; }
+.lbl { font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 1mm; }
+
+figure { margin: 0; }
+figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 1.5mm; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.3; }
+figcaption b { color: var(--ink); }
+.demo { display: flex; flex-direction: column; gap: 3mm; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tag { display: inline-block; font-size: 8.4pt; font-weight: 700; padding: .3mm 1.8mm; border-radius: 5mm; vertical-align: 1px; }
+.tag.bad { background: #fde8e8; color: #b42318; }
+.tag.ok { background: #e3f4e9; color: var(--green); }
+
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-bottom: 3mm; }
+.metric { background: var(--soft); border-radius: 2mm; padding: 2.2mm 2mm; text-align: center; }
+.metric .v { font-size: 19pt; font-weight: 800; color: var(--navy); line-height: 1.1; }
+.metric .k { font-size: 8.6pt; color: var(--muted); line-height: 1.25; margin-top: .6mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9.2pt; }
+th, td { border-bottom: 1px solid var(--line); padding: 1mm 1.5mm; text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.imp { display: grid; grid-template-columns: auto 1fr; gap: 1.6mm 3mm; align-items: start; }
+.prio { font-size: 8.2pt; font-weight: 700; padding: .4mm 1.8mm; border-radius: 1mm; text-align: center; white-space: nowrap; margin-top: .5mm; }
+.prio.major { background: var(--navy); color: #fff; }
+.prio.minor { background: #dbe5f7; color: var(--navy); }
+.prio.sugg { background: #e3f4e9; color: var(--green); }
+.note { font-size: 8.8pt; color: var(--muted); margin-top: 2mm; }
+
+.gh { display: grid; grid-template-columns: 44mm 1fr; gap: 5mm; align-items: center; }
+.gh img { width: 44mm; height: 44mm; }
+.gh .url { font-weight: 700; color: var(--blue); font-size: 11pt; line-height: 1.35; }
+footer { padding: 4mm 14mm 6mm; font-size: 8.8pt; color: var(--muted); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="kicker">F.CSM302 Үйлдлийн систем • Бие даалт 2 • ШУТИС, МХТС • 2026–2027 намар</div>
+  <h1><span class="code">V-1-13</span> – Banker's Algorithm <span class="final">• Final</span></h1>
+  <div class="sub">Deadlock avoidance &amp; detection (Operating System Concepts, 10th ed., Бүлэг 8) • C программ + интерактив Resource graph UI</div>
+  <div class="members">
+    <span><b>Б.Намуунаа</b> <span class="code">B241910014</span></span>
+    <span><b>Б.Тэмүүлэн</b> <span class="code">B241910044</span></span>
+    <span><b>А.Бат-Эрдэнэ</b> <span class="code">B232270148</span></span>
+    <span><b>Ё.Болормаа</b> <span class="code">B222270050</span></span>
+    <span><b>Н.Лууболд</b> <span class="code">B242270026</span></span>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <section>
+    <h2><span class="n">1</span>Асуудал</h2>
+    <p>Олон thread хязгаарлагдмал нөөцийн төлөө өрсөлдөхөд <b>deadlock</b> үүсч болно. Banker's algorithm нь
+      thread бүрийн хамгийн их шаардлагыг (Max) урьдчилан мэдэж, хүсэлт бүрийг олгохын өмнө систем
+      <b class="green">safe</b> төлөвт үлдэх эсэхийг шалгана (§8.6.3). Deadlock аль хэдийн үүссэн эсэхийг detection
+      algorithm олно (§8.7.2).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Шийдэл</h2>
+    <div class="flow">
+      <div class="box"><b>Web UI</b>Resource graph, stepper, засварлагч</div>
+      <div class="arrow">HTTP<br>JSON →</div>
+      <div class="box"><b>server.py</b>Python stdlib, atomic batch</div>
+      <div class="arrow">stdin<br>1 мөр →</div>
+      <div class="box c"><b>bin/banker -j</b>C11: safety, request, detection</div>
+    </div>
+    <p>UI алгоритмыг дахин бичдэггүй. Safe эсэх, deadlock байгаа эсэхийг <b>зөвхөн C программ</b> шийднэ.
+      CLI, тест, UI гурав нэг л кодыг ашиглана. Номын <code>./a.out 10 5 7 8</code>, <code>RQ</code>/<code>RL</code>/<code>*</code>,
+      <code>request_resources()</code> хэвээр.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Туршилт ба дүрслэл</h2>
+    <div class="two">
+      <div><div class="lbl">Юуг өөрчлөх</div>
+        <ul><li>n, m, Available, Max, Allocation (засварлагч, файл)</li>
+            <li><code>RQ</code> / <code>RL</code> хүсэлт, чөлөөлөлт</li>
+            <li><code>WAIT</code> → <code>DETECT</code></li>
+            <li>6 бэлэн сценари (номын жишээ)</li></ul></div>
+      <div><div class="lbl">Юуг ажиглах</div>
+        <ul><li>Assignment / claim / request ирмэг</li>
+            <li>Work, Finish, safe sequence (алхамчилсан)</li>
+            <li>Unsafe хүсэлтийн "туршилтын төлөв"</li>
+            <li>Need, Available, Total хүснэгт</li></ul></div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2><span class="n">4</span>Демонстрац (бодит screenshot)</h2>
+    <figure><img src="../images/bd2_graph_granted.png" alt="">
+      <figcaption><b>Зураг 1.</b> §8.6.3.3: T1 (1,0,2) <span class="tag ok">GRANTED</span>. Цэнхэр request сум, #1…#5 = safe sequence &lt;T1, T3, T4, T0, T2&gt;.</figcaption></figure>
+    <div class="ba">
+      <figure><img src="../images/bd1_apply_bug_table.png" alt="">
+        <figcaption><b>Зураг 2.</b> <span class="tag bad">БД1</span> Буруу Apply-ийн дараа: T0 Allocation (0,0,0), Total B = <b>4</b></figcaption></figure>
+      <figure><img src="../images/bd2_apply_rollback_table.png" alt="">
+        <figcaption><b>Зураг 3.</b> <span class="tag ok">БД2</span> Ижил үйлдэл → ROLLBACK, Total B = <b>5</b> хэвээр</figcaption></figure>
+    </div>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h2><span class="n">5</span>Үр дүн</h2>
+    <div class="metrics">
+      <div class="metric"><div class="v">75</div><div class="k">unit шалгалт</div></div>
+      <div class="metric"><div class="v">4.57M</div><div class="k">property шалгалт (санамсаргүй)</div></div>
+      <div class="metric"><div class="v">27</div><div class="k">CLI тохиолдол</div></div>
+      <div class="metric"><div class="v">10</div><div class="k">серверийн тест</div></div>
+    </div>
+    <p><b class="green">0 FAIL</b> — gcc 13, clang 18, AddressSanitizer + UBSan. Номын бүх жишээ давтагдсан:
+      §8.6.3.3 safe, T4 (3,3,0) хүлээнэ, T0 (0,2,0) unsafe; §8.7.2 T1–T4 deadlock.</p>
+    <table>
+      <tr><th class="num">n</th><th class="num">m</th><th class="num">Need ≤ Work шалгалт</th><th class="num">Safety, µs</th><th class="num">Request, µs</th></tr>
+      <tr><td class="num">5</td><td class="num">3</td><td class="num">15</td><td class="num">0.075</td><td class="num">0.081</td></tr>
+      <tr><td class="num">16</td><td class="num">4</td><td class="num">136</td><td class="num">0.446</td><td class="num">0.471</td></tr>
+      <tr><td class="num">32</td><td class="num">4</td><td class="num">528</td><td class="num">1.557</td><td class="num">1.398</td></tr>
+      <tr><td class="num">32</td><td class="num">16</td><td class="num">528</td><td class="num">1.824</td><td class="num">1.877</td></tr>
+    </table>
+    <p class="note">make bench: хамгийн муу тохиолдол, -O2. Шалгалтын тоо n²-тэй хамт өсдөг нь O(m×n²)-тэй нийцнэ.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Сайжруулалт (шүүмжийн мөрөөр)</h2>
+    <div class="imp">
+      <span class="prio major">Major</span>
+      <div><b>Apply atomic болсон</b> (Зураг 2, 3). Нэг засвар буруу байхад өмнөх засварууд хэрэгжиж, T0-ийн Allocation устаж, Total өөрчлөгддөг байсан. Одоо <code>BEGIN</code> … <code>ROLLBACK</code>-оор засвар бүхэлдээ буцна.</div>
+      <span class="prio major">Major</span>
+      <div><b>Deadlock detection-ий unit тест</b> (§8.7.2 жишээ, захын тохиолдол).</div>
+      <span class="prio minor">Minor</span>
+      <div><b>SAVE/RESET</b> нь <code>WAIT</code>-ийн Request матрицыг хадгалдаг болсон.</div>
+      <span class="prio sugg">Suggestion</span>
+      <div><b>Property тест</b>: 20 000 төлөвийг brute force-той харьцуулж, 120 000 RQ/RL алхамд invariant шалгана. Мөн <b>make bench</b>.</div>
+    </div>
+    <p class="note">Албан ёсны review хугацаандаа ирээгүй тул баг дотоод code review хийсэн: 11 асуудал илрүүлж, 7-г шийдэж,
+      1-ийг хэсэгчлэн шийдэж, 3-т үндэслэл бичсэн (Final Report §4).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>Дүгнэлт</h2>
+    <p>Номын Banker's Algorithm төслийн бүх шаардлагыг хангаж, deadlock detection-оор өргөтгөсөн. UI нь C программын
+      шийдвэрийг граф болон алхамаар шууд харуулна. Хүсэлт бүр n ≤ 32, m ≤ 16 хүртэлх хэмжээнд 2 µs-ээс бага хугацаанд шийдэгдэнэ.</p>
+    <p><b>Хязгаарлалт:</b> Windows дээр зөвхөн WSL-ээр ажиллана. n &gt; 10 үед граф шигүү болно. Detection-ий үр дүн зөвхөн
+      консолд харагдана. UI нь локал, нэг хэрэглэгчийнх.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>GitHub final release</h2>
+    <div class="gh">
+      <img src="qr_release.svg" alt="QR">
+      <div>
+        <div class="url">github.com/Energyshifter8/<br>V-1-13-Bankers-Algorithm/<br>releases/tag/v2.0-final</div>
+        <p style="margin-top:2mm">QR код → эцсийн release (код, Poster, Final Report, Manual)</p>
+        <p><code>make &amp;&amp; make test &amp;&amp; make ui</code><br>
+          → http://127.0.0.1:8000/ (README: Quick Start)</p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer><span>Хавсралт: V-1-13_Final_Report.pdf • V-1-13_Manual.pdf</span><span>Шалгасан: Г. Ганбат (F.CS10)</span></footer>
+</div>
+</body>
+</html>
