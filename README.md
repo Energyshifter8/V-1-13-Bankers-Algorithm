@@ -1,6 +1,6 @@
 # V-1-13 – Banker's Algorithm
 
-**F.CSM302 Үйлдлийн систем • Бие даалт 1**
+**F.CSM302 Үйлдлийн систем • Бие даалт 2 (Final)** • Release: [`v2.0-final`](https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm/releases/tag/v2.0-final)
 
 | Талбар | Мэдээлэл |
 |---|---|
@@ -11,13 +11,13 @@
 
 ## Багийн гишүүд
 
-| № | Оюутны код |
-|---|---|
-| 1 | B241910044 |
-| 2 | B241910014 |
-| 3 | B232270148 |
-| 4 | B222270050 |
-| 5 | B242270026 |
+| № | Оюутны код | Нэр |
+|---|---|---|
+| 1 | B241910014 | Б.Намуунаа (БД2 бэлтгэсэн) |
+| 2 | B241910044 | Б.Тэмүүлэн |
+| 3 | B232270148 | А.Бат-Эрдэнэ |
+| 4 | B222270050 | Ё.Болормаа |
+| 5 | B242270026 | Н.Лууболд |
 
 ## Зорилго
 
@@ -31,8 +31,22 @@
 - **Interactive UI** — Available, Max, Allocation-ийг засварлаж, хүсэлт оруулан safe state-ийг
   шалгана. Үр дүнг **Resource graph** (assignment / claim / request edge) болон safety
   algorithm-ийн алхамчилсан харагдацаар харуулна. Бүх тооцоог C программ (`bin/banker -j`) хийнэ.
+- **Deadlock detection** (§8.7.2) — `WAIT` / `DETECT` командууд.
 
-![Interactive UI](docs/images/ui_overview.png)
+![Interactive UI](docs/images/bd2_overview.png)
+
+## БД2-оор юу сайжирсан бэ
+
+| № | Сайжруулалт | Нотолгоо |
+|---|---|---|
+| 1 | UI-ийн **Apply** atomic болсон: C программ аль нэг засварыг татгалзвал засвар бүхэлдээ буцна (`BEGIN`/`ROLLBACK`). Өмнө нь T0-ийн Allocation устаж, Total өөрчлөгддөг байсан | CLI тест 26, `test_atomic_batch_*` |
+| 2 | `SAVE`/`RESET` нь `WAIT`-ийн Request матрицыг хадгалдаг болсон | CLI тест 27 |
+| 3 | Deadlock detection-ий unit тест, **property тест** (20 000 төлөв brute force-той, 120 000 RQ/RL алхмын invariant) | `make test` |
+| 4 | Гүйцэтгэлийн хэмжилт `make bench`, `make sanitize`, анхдагч compiler gcc | `make bench` |
+
+| Засварын өмнө (БД1) | Засварын дараа (БД2) |
+|---|---|
+| ![before](docs/images/bd1_apply_bug_table.png) Total `10 4 7` — нэг B instance алга болсон | ![after](docs/images/bd2_apply_rollback_table.png) ROLLBACK, Total `10 5 7` хэвээр |
 
 ## Quick Start
 
@@ -42,8 +56,9 @@ Linux, macOS эсвэл Windows-ийн WSL дээр ажиллана.
 ```sh
 git clone https://github.com/Energyshifter8/V-1-13-Bankers-Algorithm.git
 cd V-1-13-Bankers-Algorithm
+git checkout v2.0-final # БД2-ын эцсийн хувилбар
 make                    # bin/banker
-make test               # unit + CLI + server тест
+make test               # unit + property + CLI + server тест
 make ui                 # http://127.0.0.1:8000/ (браузер нээнэ)
 ```
 
@@ -85,6 +100,7 @@ RL c r1 .. rm     customer c releases resources      (номын команд)
 SAFE              run the safety algorithm step by step
 RESET             restore the initial state
 NEW n m | AVAIL r.. | MAX c r.. | ALLOC c r.. | SAVE   edit the state
+BEGIN | ROLLBACK  snapshot the state / restore it (UI: atomic Apply)
 WAIT c r1 .. rm | DETECT   deadlock detection, Section 8.7.2
 HELP | QUIT
 ```
@@ -95,26 +111,39 @@ HELP | QUIT
 |---|---|
 | `src/core/` | C: `banker.c/.h` (алгоритм), `main.c` (CLI), `json.c/.h` (UI-д зориулсан JSON) |
 | `src/ui/` | `server.py` (Python stdlib сервер), `static/` (HTML, CSS, JS – graph, stepper) |
-| `tests/` | `unit_tests.c`, `run_cli_tests.sh` + `cases/` + `expected/`, `test_ui_server.py`, `data/` |
+| `tests/` | `unit_tests.c`, `property_tests.c`, `bench.c`, `run_cli_tests.sh` + `cases/` + `expected/`, `test_ui_server.py`, `data/` |
 | `examples/` | UI-ийн сценари (номын жишээнүүд, өөрсдийн тестүүд) |
-| `docs/` | [Тайлан](docs/V-1-13_BD1_Report.pdf), [Manual](docs/V-1-13_Manual.pdf), [ажлын төлөвлөгөө](docs/PLAN.md), зургууд |
+| `docs/` | [Final Report](docs/V-1-13_Final_Report.pdf), [Manual](docs/V-1-13_Manual.pdf), [Poster](docs/V-1-13_Poster.pdf), [БД1 тайлан](docs/V-1-13_BD1_Report.pdf), [ажлын төлөвлөгөө](docs/PLAN.md), зургууд |
 
 ## Тест
 
 ```text
 $ make test
-62 checks, 0 failed        # tests/unit_tests.c
-25 passed, 0 failed        # tests/run_cli_tests.sh (tests/expected/*.out-тэй харьцуулна)
-Ran 8 tests ... OK         # tests/test_ui_server.py
+75 checks, 0 failed        # tests/unit_tests.c (13 бүлэг)
+4573205 checks, 0 failed   # tests/property_tests.c (seed 2026)
+27 passed, 0 failed        # tests/run_cli_tests.sh (tests/expected/*.out-тэй харьцуулна)
+Ran 10 tests ... OK        # tests/test_ui_server.py
+```
+
+`make sanitize` (AddressSanitizer + UBSan) болон `make CC=clang test` дээр ч бүгд PASS.
+Туршсан орчин: Arch Linux (gcc 16.2.1, Python 3.14), Ubuntu 24.04 (gcc 13.3.0, clang 18.1.3,
+GNU Make 4.3, Python 3.13). Гадны dependency байхгүй.
+
+```text
+$ make bench               # safety algorithm, хамгийн муу тохиолдол
+   n    m       checks    safety (us)     request (us)
+  32   16          528          1.824            1.877
 ```
 
 ## Баримт бичиг
 
-- [V-1-13_BD1_Report.pdf](docs/V-1-13_BD1_Report.pdf) — судалгаа, хэрэгжилт, туршилтын тайлан ([эх](docs/REPORT.md))
-- [V-1-13_Manual.pdf](docs/V-1-13_Manual.pdf) — хэрэглэгчийн ба operational заавар ([эх](docs/MANUAL.md))
+- [V-1-13_Poster.pdf](docs/V-1-13_Poster.pdf) — БД2 постер ([эх](docs/poster/poster.html))
+- [V-1-13_Final_Report.pdf](docs/V-1-13_Final_Report.pdf) — БД2 эцсийн тайлан: шүүмж ба хариу, дахин туршилт ([эх](docs/FINAL_REPORT.md))
+- [V-1-13_Manual.pdf](docs/V-1-13_Manual.pdf) — хэрэглэгчийн ба operational заавар, v2.0 ([эх](docs/MANUAL.md))
+- [V-1-13_BD1_Report.pdf](docs/V-1-13_BD1_Report.pdf) — БД1 тайлан ([эх](docs/REPORT.md))
 - PDF-ийг дахин үүсгэх: `make docs` (Chrome/Chromium ≥ 131 хэрэгтэй)
 
 ## Ашигласан сан ба эх сурвалж
 
 - Гадны сан, framework ашиглаагүй: C стандарт сан + POSIX, Python 3 стандарт сан, браузерын стандарт API.
-- Алгоритм, өгөгдлийн бүтэц, жишээ өгөгдөл: *Operating System Concepts*, 10th ed., §8.6.1–§8.6.3 ба Бүлэг 8-ийн Programming Project.
+- Алгоритм, өгөгдлийн бүтэц, жишээ өгөгдөл: *Operating System Concepts*, 10th ed., §8.6.1–§8.6.3, §8.7.2 ба Бүлэг 8-ийн Programming Project.
