@@ -24,7 +24,8 @@ export const api = {
   state: () => call("GET", "/api/state"),
   examples: () => call("GET", "/api/examples"),
   command: (command) => call("POST", "/api/command", { command }),
-  // stops at the first command the C program reports as an error
-  batch: (commands) => call("POST", "/api/batch", { commands, stop_on_error: true }),
+  // all or nothing: stops at the first command the C program reports as an
+  // error and rolls the state back to how it was before the batch
+  batch: (commands) => call("POST", "/api/batch", { commands, stop_on_error: true, atomic: true }),
   restart: () => call("POST", "/api/restart"),
 };

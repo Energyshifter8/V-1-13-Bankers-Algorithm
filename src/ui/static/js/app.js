@@ -482,7 +482,7 @@ function bindControls() {
         return;
       }
       const failed = await runBatch([...cmds, "SAVE"]);
-      if (failed) showResult("bad", "C программ засварыг хүлээж аваагүй:", failed.message);
+      if (failed) showResult("bad", "C программ засварыг хүлээж аваагүй. Засварыг бүхэлд нь буцаалаа (ROLLBACK), өгөгдөл өөрчлөгдөөгүй:", failed.message);
       else showResult("ok", `${cmds.length} команд амжилттай (SAVE хийгдсэн).`, cmds.join("\n"));
     }, "editor-result")
   );
@@ -523,7 +523,7 @@ function bindControls() {
       const ex = ui.examples[$("example-select").selectedIndex];
       if (!ex) return;
       const failed = await runBatch(ex.commands);
-      if (failed) showResult("bad", "Сценари ачаалахад алдаа гарлаа:", failed.message);
+      if (failed) showResult("bad", "Сценари ачаалахад алдаа гарлаа. Өмнөх төлөв рүү буцаалаа (ROLLBACK):", failed.message);
       else showResult("ok", `"${ex.title}" ачааллаа.`);
     }, "scenario-result")
   );
