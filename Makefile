@@ -1,4 +1,7 @@
-CC      ?= gcc
+# make's built-in default for CC is "cc"; use gcc unless CC is given
+ifeq ($(origin CC),default)
+CC      := gcc
+endif
 CFLAGS  ?= -std=c11 -Wall -Wextra -pedantic -O2
 BIN     := bin
 CORE    := src/core
