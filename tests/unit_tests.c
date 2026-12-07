@@ -211,6 +211,38 @@ static void test_validate(void)
     CHECK(bank_validate(&b, err, sizeof(err)) == -1);
 }
 
+/* Snapshot of Section 8.7.2 (A = 7, B = 2, C = 6 instances) */
+static void detect_example(bank_t *b, int request[][MAX_RESOURCES])
+{
+    static const int alloc[] = {0, 1, 0, 2, 0, 0, 3, 0, 3, 2, 1, 1, 0, 0, 2};
+    static const int req[] = {0, 0, 0, 2, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 2};
+
+    bank_init(b, 5, 3);
+    set_rows(b->allocation, alloc, 5, 3);
+    set_rows(b->maximum, alloc, 5, 3); /* Max is not used by detection */
+    bank_update_need(b);
+    memset(request, 0, sizeof(int) * MAX_CUSTOMERS * MAX_RESOURCES);
+    set_rows(request, req, 5, 3);
+}
+
+static void test_detect_book_example(void)
+{
+    bank_t b;
+    int request[MAX_CUSTOMERS][MAX_RESOURCES], dead[MAX_CUSTOMERS];
+    detect_example(&b, request);
+
+    /* Not deadlocked: <T0, T2, T3, T1, T4> finishes every thread */
+    CHECK(bank_detect_deadlock(&b, request, dead, NULL, NULL) == 0);
+    for (int i = 0; i < 5; i++)
+        CHECK(dead[i] == 0);
+
+    /* T2 requests one more instance of C: T1, T2, T3, T4 deadlocked */
+    request[2][2] = 1;
+    CHECK(bank_detect_deadlock(&b, request, dead, NULL, NULL) == 4);
+    CHECK(dead[0] == 0);
+    CHECK(dead[1] && dead[2] && dead[3] && dead[4]);
+}
+
 int main(void)
 {
     struct {
@@ -228,6 +260,7 @@ int main(void)
         {"parse vector", test_parse_vector},
         {"load matrix files", test_load_files},
         {"validate allocation <= max", test_validate},
+        {"detection: textbook 8.7.2", test_detect_book_example},
     };
     int count = (int)(sizeof(tests) / sizeof(tests[0]));
 
