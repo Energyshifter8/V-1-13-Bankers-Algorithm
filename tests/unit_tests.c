@@ -243,6 +243,37 @@ static void test_detect_book_example(void)
     CHECK(dead[1] && dead[2] && dead[3] && dead[4]);
 }
 
+static void test_detect_edges(void)
+{
+    bank_t b;
+    int request[MAX_CUSTOMERS][MAX_RESOURCES], dead[MAX_CUSTOMERS];
+
+    /* A thread that holds nothing is never deadlocked, even if it waits
+     * for more than exists */
+    bank_init(&b, 2, 1);
+    memset(request, 0, sizeof(request));
+    b.allocation[1][0] = 1;
+    request[0][0] = 100;
+    request[1][0] = 0;
+    CHECK(bank_detect_deadlock(&b, request, dead, NULL, NULL) == 0);
+
+    /* Two threads each holding one instance and waiting for the other's */
+    bank_init(&b, 2, 2);
+    memset(request, 0, sizeof(request));
+    b.allocation[0][0] = 1; request[0][1] = 1;
+    b.allocation[1][1] = 1; request[1][0] = 1;
+    CHECK(bank_detect_deadlock(&b, request, dead, NULL, NULL) == 2);
+
+    /* Releasing one instance into Available breaks the cycle */
+    b.available[1] = 1;
+    CHECK(bank_detect_deadlock(&b, request, dead, NULL, NULL) == 0);
+
+    /* Detection must not change the state */
+    bank_t before = b;
+    bank_detect_deadlock(&b, request, dead, NULL, NULL);
+    CHECK(memcmp(&before, &b, sizeof(b)) == 0);
+}
+
 int main(void)
 {
     struct {
@@ -261,6 +292,7 @@ int main(void)
         {"load matrix files", test_load_files},
         {"validate allocation <= max", test_validate},
         {"detection: textbook 8.7.2", test_detect_book_example},
+        {"detection: edge cases", test_detect_edges},
     };
     int count = (int)(sizeof(tests) / sizeof(tests[0]));
 
