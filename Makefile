@@ -14,8 +14,12 @@ $(BIN)/banker: $(CORE)/main.c $(CORE)/banker.c $(CORE)/json.c $(CORE)/banker.h \
 $(BIN)/unit_tests: tests/unit_tests.c $(CORE)/banker.c $(CORE)/banker.h | $(BIN)
 	$(CC) $(CFLAGS) -o $@ tests/unit_tests.c $(CORE)/banker.c
 
-test: $(BIN)/banker $(BIN)/unit_tests
+$(BIN)/property_tests: tests/property_tests.c $(CORE)/banker.c $(CORE)/banker.h | $(BIN)
+	$(CC) $(CFLAGS) -o $@ tests/property_tests.c $(CORE)/banker.c
+
+test: $(BIN)/banker $(BIN)/unit_tests $(BIN)/property_tests
 	./$(BIN)/unit_tests
+	./$(BIN)/property_tests
 	./tests/run_cli_tests.sh
 	python3 -m unittest -v tests/test_ui_server.py
 
